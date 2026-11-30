@@ -35,13 +35,14 @@ export async function loginController(req, res, next) {
     try {
         const user = await loginUser(req.body);
 
-        const accessToken = generateAccessToken(user);
-        const refreshToken = await createRefreshSession(user.id, {
+        const session = await createRefreshSession(user.id, {
             userAgent: req.get("user-agent"),
             ipAddress: req.ip
-        })
+        });
 
-        res.cookie("refreshToken", refreshToken, {
+        const accessToken = generateAccessToken(user, session.sessionId);
+
+        res.cookie("refreshToken", session.refreshToken, {
             httpOnly: true,
             secure: env.COOKIE_SECURE,
             sameSite: "lax",
@@ -72,7 +73,7 @@ export async function refreshController(req, res, next) {
             ipAddress: req.ip
         });
 
-        const accessToken = generateAccessToken(result.user);
+        const accessToken = generateAccessToken(result.user, result.sessionId);
 
         res.cookie("refreshToken", result.refreshToken, {
             httpOnly: true,
