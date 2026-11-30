@@ -139,7 +139,7 @@ export async function createRefreshSession(userId, requestInfo = {}) {
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    await prisma.refreshSession.create({
+    const session = await prisma.refreshSession.create({
         data: {
             userId,
             tokenHash,
@@ -149,8 +149,11 @@ export async function createRefreshSession(userId, requestInfo = {}) {
             ipAddress: requestInfo.ipAddress || null
         }
     });
-    // Return the raw token only to the controller for the HTTP-only cookie.
-    return refreshToken;
+
+    return {
+        refreshToken,
+        sessionId: session.id
+    };
 }
 
 export async function refreshUserSession(rawRefreshToken, requestInfo = {}) {
@@ -273,6 +276,7 @@ export async function refreshUserSession(rawRefreshToken, requestInfo = {}) {
 
     return {
         refreshToken: newRefreshToken,
+        sessionId: newSessionId,
         user: {
             id: user.id,
             storeId: user.storeId,
