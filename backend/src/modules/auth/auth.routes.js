@@ -9,6 +9,9 @@ import {
     from "./auth.controller.js";
 import { ownerRegistrationSchema, loginSchema } from "./auth.validation.js";
 import { authenticate } from "../../middlewares/auth.middleware.js"
+import { authorizeRoles } from "../../middlewares/authorize.middleware.js"
+import { success } from "zod";
+
 
 const router = Router();
 router.post("/register", (req, res, next) => {
@@ -66,6 +69,30 @@ router.post("/refresh", refreshController);
 
 // me
 router.get("/me", authenticate, getMeController);
+
+
+// owner-test 
+router.get("/owner-test", authenticate, authorizeRoles("OWNER"),
+    (req, res) => {
+        res.json({
+            success: true,
+            message: "Owner access granted"
+        });
+    }
+);
+
+// cashier-test
+router.get(
+    "/cashier-test",
+    authenticate,
+    authorizeRoles("CASHIER"),
+    (req, res) => {
+        res.json({
+            success: true,
+            message: "Cashier access granted"
+        });
+    }
+);
 
 // logout
 router.post("/logout", logoutController);
