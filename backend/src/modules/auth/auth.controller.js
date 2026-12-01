@@ -4,11 +4,13 @@ import {
     loginUser,
     createRefreshSession,
     refreshUserSession,
-    logoutUser
+    logoutUser,
+    logoutAllSessions
 } from "./auth.service.js";
 import { generateAccessToken } from "../../utils/token.js";
 import { env } from "../../config/env.js";
 import { prisma } from "../../config/database.js"
+
 
 
 export async function registerOwnerController(req, res, next) {
@@ -158,4 +160,28 @@ export async function getMeController(req, res, next) {
     } catch (error) {
         next(error);
     }
+}
+
+
+export async function logoutAllController(req, res, next) {
+
+    try {
+        const result = await logoutAllSessions(req.user.id);
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: env.COOKIE_SECURE,
+            sameSite: "lax",
+            path: "/api/v1/auth"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out from all devices successfully",
+            data: result
+
+        });
+    } catch (error) {
+        next(error);
+    }
+
 }

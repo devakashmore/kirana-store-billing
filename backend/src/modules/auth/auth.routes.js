@@ -4,7 +4,8 @@ import {
     loginController,
     refreshController,
     logoutController,
-    getMeController
+    getMeController,
+    logoutAllController
 }
     from "./auth.controller.js";
 import { ownerRegistrationSchema, loginSchema } from "./auth.validation.js";
@@ -96,5 +97,12 @@ router.get(
 
 // logout
 router.post("/logout", logoutController);
+
+// logout all
+router.post(
+    "/logout-all",
+    authenticate,
+    logoutAllController
+);
 
 export default router;
