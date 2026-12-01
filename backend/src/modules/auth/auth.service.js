@@ -305,3 +305,21 @@ export async function logoutUser(rawRefreshToken) {
         }
     })
 }
+
+export async function logoutAllSessions(userId) {
+
+    const result = await prisma.refreshSession.updateMany({
+        where: {
+            userId,
+            revokedAt: null
+        },
+        data: {
+            revokedAt: new Date()
+        }
+    });
+
+    return {
+        revokedSessions: result.count
+    };
+
+}
